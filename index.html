@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    // Apply saved theme BEFORE styles paint to prevent flash of incorrect theme.
+    // Defaults to light if no preference saved.
+    try {
+      var t = localStorage.getItem('cl-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+  <meta name="color-scheme" content="light dark" />
+  <title>CloudLens Autopilot for Azure | Keysight Technologies</title>
+  <meta name="description" content="Deploy CloudLens sensors to your Azure VMs in 5 to 10 minutes. Linux, Windows, fully automated. ARM template, Cloud Shell, or Docker." />
+  <meta name="theme-color" content="#0078D4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CloudLens Autopilot for Azure" />
+  <meta property="og:description" content="Deploy CloudLens sensors to your Azure VMs in 5 to 10 minutes. Linux, Windows, fully automated." />
+  <meta property="og:url" content="https://keysight-tech.github.io/cloudlens-ansible-azure/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/docs/assets/architecture-diagram.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230078D4'/%3E%3Cpath d='M8 20 L16 8 L24 20 Z' fill='%23D4AF37'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="brand-strip">
+    <div class="brand-strip__inner">
+      <a href="https://www.keysight.com" target="_blank" rel="noopener" class="brand-strip__logo" aria-label="Keysight Technologies">
+        <img src="assets/keysight-mark.png" alt="Keysight Technologies" width="288" height="320" />
+      </a>
+      <span class="brand-strip__tag">CloudLens Autopilot</span>
+      <a href="https://azure.microsoft.com/en-us/marketplace" target="_blank" rel="noopener" class="brand-strip__logo brand-strip__logo--azure" aria-label="Microsoft Azure">
+        <img src="assets/azure-mark.png" alt="Microsoft Azure" width="450" height="130" />
+      </a>
+    </div>
+  </div>
+
+  <header class="site-header" role="banner">
+    <div class="container nav">
+      <a href="#top" class="brand" aria-label="CloudLens Autopilot for Azure home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 18H7z"/><circle cx="12" cy="14" r="1.6" fill="#fff"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>CloudLens</strong>
+          <span class="brand-sub">Autopilot for Azure</span>
+        </span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="#full-stack">Full Stack</a>
+        <a href="#test-fixture">Test Fixture</a>
+        <a href="#prereq-deploys">Marketplace</a>
+        <a href="#start-here">Get Started</a>
+        <a href="#why">Why</a>
+        <a href="#wizard">Wizard</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#tapping">Tapping on Azure</a>
+        <a href="#scaling">Scaling</a>
+        <a href="#faq">Common issues</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="ghost-btn" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.12 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.15c0 .31.21.66.79.55C20.21 21.38 23.5 17.07 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO -->
+    <section id="top" class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="dot"></span>
+            Verified on real Azure
+          </span>
+          <h1>CloudLens Autopilot for Azure</h1>
+          <p class="lede">Deploy CloudLens sensors to your Azure VMs in 5 to 10 minutes (small deployments) or 30 to 60 minutes (thousands of VMs). Linux, Windows, fully automated.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary tier" href="https://visibility-autopilot.com/" target="_blank" rel="noopener" title="Sensors-only runner. Requires existing vController. Self-destructs after 60 min.">
+              <span class="tier-num">1</span>
+              <span class="tier-label">
+                <strong>Sensor Runner</strong>
+                <small>Sensors-only (needs existing vController)</small>
+              </span>
+            </a>
+            <a class="btn btn-secondary tier" href="https://shell.azure.com" target="_blank" rel="noopener">
+              <span class="tier-num">2</span>
+              <span class="tier-label">
+                <strong>Run in Cloud Shell</strong>
+                <small>One curl command</small>
+              </span>
+            </a>
+            <a class="btn btn-tertiary tier" href="#docker">
+              <span class="tier-num">3</span>
+              <span class="tier-label">
+                <strong>Pull Docker Image</strong>
+                <small>Laptop or CI/CD</small>
+              </span>
+            </a>
+          </div>
+          <div class="badges" aria-label="Tested platforms">
+            <span class="badge ub">Ubuntu 20/22/24</span>
+            <span class="badge rh">RHEL 7/8/9</span>
+            <span class="badge win">Windows 2019/2022</span>
+            <span class="badge ok">3/3 verified</span>
+          </div>
+        </div>
+        <div class="hero-demo">
+          <div class="demo-frame">
+            <div class="demo-chrome">
+              <span></span><span></span><span></span>
+              <em>quickstart.sh</em>
+            </div>
+            <object data="assets/deploy-demo.svg" type="image/svg+xml" aria-label="Animated terminal showing CloudLens Ansible deployment"></object>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.25 PREREQUISITE DEPLOYS: vController + KVO + vPB MARKETPLACE -->
+    <section id="prereq-deploys" class="prereq-section">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Don't have vController, KVO, or vPB yet?</span></summary>
+          <div class="sc-body">
+
+        <h2>Don't have vController, KVO, or vPB yet?</h2>
+        <p class="lede">Deploy them from Azure Marketplace in one click before running sensor deployments.</p>
+
+        <div class="prereq-card prereq-card-stack">
+          <h3>&#9889; Deploy the full CloudLens Stack (recommended)</h3>
+          <p>One wizard, one click. Provisions vController + KVO + vPB into a shared VNet with five purpose-built subnets. About 15 minutes from click to ready.</p>
+          <ul>
+            <li>One Azure resource group, one shared VNet</li>
+            <li>vController + KVO + vPB deployed in parallel</li>
+            <li>Output prints the exact Cloud Shell command for sensor install</li>
+          </ul>
+          <a class="btn btn-primary btn-stack" href="https://visibility-autopilot.com/" target="_blank" rel="noopener">&#9654; Deploy CloudLens Stack</a>
+        </div>
+
+        <p class="prereq-or">Or deploy each product separately:</p>
+
+        <div class="prereq-cards">
+          <div class="prereq-card">
+            <h3>CloudLens vController <span class="rebrand-tag">formerly CLMS</span></h3>
+            <p>Central management for sensors. Required for any sensor deployment.</p>
+            <ul>
+              <li>Version 6.14.0-89 from Azure Marketplace</li>
+              <li>One VM, public IP, ready in 15 minutes</li>
+              <li>SSH: <code>ssh azureuser@&lt;vcontroller-ip&gt;</code> (port 22)</li>
+              <li>Web UI: <code>https://&lt;vcontroller-ip&gt;</code></li>
+              <li>UI login: <code>admin / Cl0udLens@dm!n</code> (change on first login)</li>
+            </ul>
+            <a class="btn btn-primary" href="https://visibility-autopilot.com/" target="_blank" rel="noopener">&#9654; Deploy vController</a>
+          </div>
+          <div class="prereq-card">
+            <h3>Vision Orchestrator (KVO) <span class="new-tag">NEW</span></h3>
+            <p>Optional. Centralizes vPB fleet configuration and automation across physical, virtual, and cloud.</p>
+            <ul>
+              <li>Version 3.0.0-55 from Azure Marketplace</li>
+              <li>One VM, public IP, single NIC control plane</li>
+              <li>SSH: <code>ssh azureuser@&lt;kvo-ip&gt;</code> (port 22)</li>
+              <li>Web UI: <code>https://&lt;kvo-ip&gt;</code></li>
+              <li>UI login: <code>admin / admin</code> (change on first login)</li>
+            </ul>
+            <a class="btn btn-secondary" href="https://visibility-autopilot.com/" target="_blank" rel="noopener">&#9654; Deploy KVO</a>
+          </div>
+          <div class="prereq-card">
+            <h3>Virtual Packet Broker (vPB)</h3>
+            <p>Optional. For inline traffic processing and VXLAN aggregation.</p>
+            <ul>
+              <li>Version 3.15.0-1 from Azure Marketplace</li>
+              <li>Three-NIC layout with accelerated networking</li>
+              <li>SSH: <code>ssh -p 9022 azureuser@&lt;vpb-ip&gt;</code> (NOT port 22)</li>
+              <li>Bootstrap runs automatically during deploy (CustomScript extension)</li>
+              <li>CLI access: <code>sudo vpb</code> (works the moment you SSH in)</li>
+            </ul>
+            <a class="btn btn-secondary" href="https://visibility-autopilot.com/" target="_blank" rel="noopener">&#9654; Deploy vPB</a>
+          </div>
+        </div>
+
+        <aside class="marketplace-note" aria-label="Marketplace listing names">
+          <p>In the Azure Portal, the offers appear as <strong>"Keysight CloudLens vController"</strong>, <strong>"Keysight Vision Orchestrator"</strong>, and <strong>"Keysight CloudLens Virtual Packet Broker"</strong>. The Deploy buttons above point to the correct offer IDs automatically. CLMS was renamed to vController in 2026.</p>
+        </aside>
+
+        <p class="callout">After vController finishes initializing (about 15 minutes), open the UI, create a project, copy the project key, then return here to run the sensor deployment.</p>
+        <p class="prereq-note">First-time use of these images requires accepting Marketplace terms. The Portal will prompt you on first deploy, or run <code>az vm image terms accept --publisher keysight-technologies-cloudlens --offer &lt;offer&gt; --plan &lt;plan&gt;</code> (use <code>keysight-technologies-kvop</code> for KVO).</p>
+
+        <details class="terraform-note">
+          <summary>Prefer Terraform?</summary>
+          <p>vController, KVO, and vPB are all available as Terraform modules in <code>deploy/terraform/</code>. Same marketplace images, IaC-friendly for pipelines and repeatable deployments.</p>
+          <pre><code>cd deploy/terraform/clms
+cp terraform.tfvars.example terraform.tfvars
+terraform init &amp;&amp; terraform apply</code></pre>
+        </details>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 1.1 FULL STACK ONE-COMMAND DEPLOY -->
+    <section id="full-stack" class="full-stack-section">
+      <div class="container">
+        <h2>One command, full stack</h2>
+        <p class="lede">vController, KVO, and vPB plus sensors. End to end. From a single paste.</p>
+
+        <div class="full-stack-cmd-wrap">
+          <pre id="full-stack-cmd"><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/deploy/deploy-stack.sh | bash</code></pre>
+          <button class="copy-btn" data-copy="full-stack-cmd" type="button" aria-label="Copy curl command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Prompts for the resource group, the region and the network allowed to reach the appliances, accepts Marketplace terms, builds one shared virtual network, deploys vController and waits for it to initialize, optionally adds KVO and vPB, creates the vController project and reads its key itself (nothing to paste), installs sensors on the tagged VMs and, when KVO was chosen, licenses it and adopts the vController into it. On the Azure Marketplace vPB image Phase 14 (vPB adoption) is skipped, and Phase 15 prints the <code>scripts/vpb_wire_path.py</code> command for you to run once eth1/eth2 are up as data ports on the vPB. The vController admin password is rotated away from the factory default and recorded in <code>~/.cloudlens-vcontroller-creds-&lt;resource-group&gt;.json</code> (mode 600) on the machine that ran the deploy; <code>cloudlens-deploy-summary.txt</code> points to it. Run from Azure Cloud Shell or any machine with Azure CLI. With <code>--aks-cluster NAME</code> or <code>--aks-sample</code>, Phase 13b taps Kubernetes pods as well: the KVO Kubernetes presence is created first and a sensor DaemonSet keyed to it is applied to the cluster (image pushed to an ACR attached to the cluster, applied with kubectl, no helm); pods on Azure CNI in the shared VNet register on the vController's private address. Proven live on 2026-10-07.</p>
+
+        <p class="full-stack-note">It also asks "Which network may reach the CloudLens appliances?" and offers your own public address as a /32. The answer becomes the admin source CIDR on SSH 22, vPB SSH 9022 and HTTPS 443 for every appliance. It never restricts traffic inside the virtual network (Azure's default rule admits it, and the templates add explicit 443 and KVO 7443 rules from <code>VirtualNetwork</code>), so the KVO, the sensors and AKS pods reach the appliances on their private addresses whatever you answer. Pass <code>--admin-cidr CIDR</code> or set <code>CLOUDLENS_ADMIN_CIDR</code> to answer it without a prompt. Mirrored traffic (VXLAN 4789, 10800-10801) is allowed from the virtual network separately, never from the admin range.</p>
+        <p class="full-stack-note"><strong>One network, every appliance.</strong> The deploy builds a single virtual network, <code>cloudlens-vnet</code>, with the same five subnets the full-stack portal form creates, and hands it to the vController, the KVO and the vPB. Earlier versions let each template build its own VNet, three networks with no peering and appliances that could not reach each other. A re-run adopts a VNet an older vController already built. To join a network you already run, pass <code>--vnet-name</code>; it must hold the five expected subnets, which the deploy checks and never invents.</p>
+
+        <div class="full-stack-paths">
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128640;</span> Bash (recommended)</h4>
+            <p>One paste, end to end. Best for: trying it the first time, or onboarding a new customer.</p>
+          </div>
+          <div class="path-card">
+            <h4><span class="path-icon" aria-hidden="true">&#128230;</span> Terraform Stack Module</h4>
+            <p>Single tfvars, vController plus KVO and vPB. Best for: IaC pipelines and repeatable infra.</p>
+<pre><code>cd deploy/terraform/stack
+cp terraform.tfvars.example terraform.tfvars
+terraform init &amp;&amp; terraform apply</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.12 FULL STACK ONE-COMMAND TEARDOWN -->
+    <section id="teardown" class="full-stack-section">
+      <div class="container">
+        <h2>One command back down</h2>
+        <p class="lede">Same discipline in reverse. It removes what this deployment created, and nothing else.</p>
+
+        <p class="full-stack-note"><strong>1. See what is there first.</strong> Read-only, deletes nothing and never touches the KVO: what the script would delete, and which CloudLens resources the group holds. Put your resource group name in.</p>
+        <div class="full-stack-cmd-wrap">
+          <pre id="teardown-audit-cmd"><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/deploy/teardown-stack.sh | bash -s -- --resource-group YOUR-RG --audit</code></pre>
+          <button class="copy-btn" data-copy="teardown-audit-cmd" type="button" aria-label="Copy the audit command">Copy</button>
+        </div>
+
+        <p class="full-stack-note"><strong>2. Tear it down.</strong> Audits again, shows what it found, and asks you to confirm before deleting. If the group has a KVO, the script then lists the licences it holds and offers to release them before anything is deleted (default yes on a terminal; <code>--release-licences</code> answers it without one): they come back while the KVO is alive and never afterwards, and the teardown is confirmed first so licences are only stripped from a KVO you have already chosen to destroy. Only a release that leaves the KVO clear skips the licence-loss confirmation; anything else is explained and the typed resource group name is still required (<code>--accept-licence-loss</code> stands in for it when there is no terminal). The UI route remains: release them yourself first under Settings &gt; Product Licensing &gt; Deactivate licenses, then run the teardown.</p>
+        <div class="full-stack-cmd-wrap">
+          <pre id="teardown-cmd"><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/deploy/teardown-stack.sh | bash -s -- --resource-group YOUR-RG</code></pre>
+          <button class="copy-btn" data-copy="teardown-cmd" type="button" aria-label="Copy the teardown command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Deleting a VM on its own is not enough, and that surprises people. Older deployments left the OS disk and the NICs behind when a VM was deleted, and the disk kept billing. The templates now set <code>deleteOption</code> so they go with the VM, and this script removes such leftovers either way.</p>
+
+        <p class="full-stack-note"><strong>It only removes what your deployment built.</strong> When the deploy created the resource group (it tags it <code>deployedBy=cloudlens-stack</code>) and nothing else has been added to it since, the whole group is deleted. Otherwise the script deletes only the CloudLens VMs and the disks, NICs, public IPs, NSGs and virtual networks the templates created for them, and leaves the group and everything else in it alone, because in a shared group "it was in the same place" is not proof of ownership. <code>--keep-resource-group</code> holds it to that narrower scope even on a group the deploy created. The resource group name is yours to pass, so the same command is safe in any subscription.</p>
+
+        <p class="full-stack-note">Add <code>--audit</code> to look without deleting, or <code>--dry-run</code> to print every command it would run. Nothing is removed without an explicit confirmation, or <code>--yes</code> in a pipeline. <code>--kvo-address</code>, <code>--kvo-admin-user</code> and <code>--kvo-admin-pass</code> name the KVO and its admin login for the licence release when you need to set them yourself.</p>
+      </div>
+    </section>
+
+    <!-- 1.15 TEST FIXTURE: 3 disposable workload VMs for SE demos / verification -->
+    <section id="test-fixture" class="full-stack-section">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Verify it end-to-end on disposable VMs</span></summary>
+          <div class="sc-body">
+
+        <h2>Verify it end-to-end on disposable VMs</h2>
+        <p class="lede">For SE demos or first-call verification: stand up 3 throwaway workload VMs (Ubuntu 22.04 + RHEL 9 + Windows Server 2022) tagged with a custom discovery tag, then run the stack with the matching tag flags. Proves sensors install on every supported OS in one pass.</p>
+
+        <div class="full-stack-cmd-wrap">
+          <pre><code id="test-fixture-cmd"># 1. Stand up the 3 test workload VMs (default tag: monitoring=enabled)
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/scripts/deploy-test-workload-vms.sh | bash
+
+# 2. Deploy the CloudLens stack with the matching tag flags
+curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/deploy/deploy-stack.sh | \
+  bash -s -- --discovery-tag-key monitoring --discovery-tag-value enabled
+
+# 3. Cleanup when done
+az group delete -n cloudlens-test-vms-rg --yes --no-wait</code></pre>
+          <button type="button" class="copy-btn" data-copy="test-fixture-cmd" aria-label="Copy command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Phase 10 will print <code>Workload VMs tagged monitoring=enabled: 3</code>; Phase 11 installs sensors on all three and they register with vController. Phases 12-13 then licence KVO and adopt the vController into it. On the Azure Marketplace vPB image Phase 14 (vPB adoption) is skipped, and Phase 15 prints the <code>scripts/vpb_wire_path.py</code> command to run once eth1/eth2 are up as data ports on the vPB. Total round trip: 25-30 minutes. Override the tag pair with <code>TESTVMS_TAG_KEY</code> / <code>TESTVMS_TAG_VALUE</code> env vars if you want to mirror a customer's existing convention.</p>
+
+        <p class="full-stack-note"><strong>Admin CIDR and the fixture.</strong> The fixture builds its own VNet (<code>test-vms-vnet</code>), which is not peered to the stack's, so its VMs can only reach the vController's public address. Run the stack with the admin CIDR at <code>*</code>: answer <code>*</code> at the prompt or pass <code>--admin-cidr '*'</code> (a run with no terminal keeps <code>*</code> by default). Otherwise set <code>CLOUDLENS_SENSOR_MANAGER_ADDR</code> to the vController's public IP and add the fixture VMs' egress IPs to the admin CIDR, or no sensor will register.</p>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 1.2 DOCKER PATH (Tier 3 deep-link target) -->
+    <section id="docker" class="full-stack-section">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Run from Docker</span></summary>
+          <div class="sc-body">
+
+        <h2>Run from Docker</h2>
+        <p class="lede">A ready-built image with Ansible, the Azure SDKs and pywinrm. Works from your laptop, a CI runner, or any container host.</p>
+
+        <div class="full-stack-cmd-wrap">
+          <pre id="docker-cmd"><code>docker run --rm -it --platform linux/amd64 \
+  -v "$(pwd)/customer_input.yaml:/work/customer_input.yaml:ro" \
+  -v "$(pwd)/files:/work/files:ro" \
+  -v "$HOME/.ssh/id_rsa:/root/.ssh/id_rsa:ro" \
+  -e AZURE_SUBSCRIPTION_ID -e AZURE_TENANT \
+  -e AZURE_CLIENT_ID -e AZURE_SECRET \
+  -e ANSIBLE_WINRM_PASSWORD \
+  ghcr.io/keysight-tech/cloudlens-ansible-azure:latest</code></pre>
+          <button class="copy-btn" data-copy="docker-cmd" type="button" aria-label="Copy docker run command">Copy</button>
+        </div>
+
+        <p class="full-stack-note">Run it from the folder that holds <code>customer_input.yaml</code>. Put the Windows installer from vController in <code>files/</code> there (Linux-only deployments can leave the folder empty). Service principal credentials come in as environment variables: <code>scripts/setup_azure_sp.sh</code> creates one, and the container uses it both to discover VMs and for the Windows WinRM bootstrap. Export <code>ANSIBLE_WINRM_PASSWORD</code> before running when you have Windows VMs. Only the key file is mounted, not all of <code>~/.ssh</code>: a mounted <code>~/.ssh/config</code> is ignored inside the container. The container exits non-zero when the Azure login fails, when no VM matches the tags, or when a host fails. Add <code>-v "$(pwd)/logs:/work/logs"</code> to keep <code>ansible.log</code>.</p>
+
+        <div class="full-stack-paths">
+          <div class="path-card">
+            <h4>📦 Image registry</h4>
+            <p>Rebuilt, smoke-tested and published whenever a file in the image changes on <code>main</code>. Every build is also tagged <code>main-&lt;sha&gt;</code>, so a pipeline can pin one.</p>
+            <a class="btn btn-secondary" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/pkgs/container/cloudlens-ansible-azure" target="_blank" rel="noopener">View on ghcr.io</a>
+          </div>
+          <div class="path-card">
+            <h4>🔧 Build locally</h4>
+            <p>Prefer to build your own image instead of pulling? The Dockerfile is in the repo root.</p>
+            <pre><code>git clone https://github.com/Keysight-Tech/cloudlens-ansible-azure.git
+cd cloudlens-ansible-azure
+docker build -t cloudlens-ansible-azure .</code></pre>
+          </div>
+          <div class="path-card">
+            <h4>🤖 CI/CD pattern</h4>
+            <p>GitHub Actions, GitLab CI, Jenkins and Azure DevOps runners have no terminal, so drop <code>-it</code>, and pin a <code>main-&lt;sha&gt;</code> tag instead of <code>latest</code>:</p>
+            <pre><code>docker run --rm --platform linux/amd64 \
+  -v "$PWD/customer_input.yaml:/work/customer_input.yaml:ro" \
+  -v "$PWD/files:/work/files:ro" \
+  -v "$HOME/.ssh/id_rsa:/root/.ssh/id_rsa:ro" \
+  -e AZURE_SUBSCRIPTION_ID -e AZURE_TENANT \
+  -e AZURE_CLIENT_ID -e AZURE_SECRET \
+  -e ANSIBLE_WINRM_PASSWORD \
+  ghcr.io/keysight-tech/cloudlens-ansible-azure:main-&lt;sha&gt;</code></pre>
+          </div>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+
+    <!-- 1.5 GET STARTED IN 5 STEPS -->
+    <section id="start-here" class="steps-section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Get started in 5 steps</h2>
+          <p class="lede">Most deployments under 50 VMs complete in 5 to 10 minutes.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">1</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#9745;</span>
+                <span class="step-title">Check prerequisites</span>
+                <span class="step-time">2 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>You need these in place before deploying:</p>
+                <ul>
+                  <li>Azure subscription with Reader and Virtual Machine Contributor roles</li>
+                  <li>CloudLens vController (formerly CLMS) deployed and reachable from your target VMs</li>
+                  <li>A project key from vController (Settings, Projects, API Keys)</li>
+                  <li>SSH key (for Linux targets) or admin password (for Windows targets)</li>
+                </ul>
+                <p class="callout">If you do not have vController deployed yet, use the <a href="#prereq-deploys">Deploy vController button above</a>.</p>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">2</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#127991;</span>
+                <span class="step-title">Tag your Azure VMs</span>
+                <span class="step-time">5 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>The deployment discovers VMs by tag. Apply these to every target VM:</p>
+                <table class="step-table">
+                  <thead><tr><th>Tag</th><th>Value</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>cloudlens</code></td><td><code>yes</code></td></tr>
+                    <tr><td><code>os</code></td><td><code>ubuntu</code> or <code>rhel</code> or <code>windows</code></td></tr>
+                    <tr><td><code>env</code></td><td><code>prod</code> or <code>dev</code></td></tr>
+                  </tbody>
+                </table>
+                <p>Bulk tag a resource group:</p>
+<pre><code>for vm in $(az vm list -g &lt;RG&gt; --query "[?storageProfile.osDisk.osType=='Linux'].name" -o tsv); do
+  az vm update -g &lt;RG&gt; -n $vm --set tags.cloudlens=yes tags.os=ubuntu tags.env=prod
+done</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">3</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#9881;</span>
+                <span class="step-title">Build your config file</span>
+                <span class="step-time">1 minute</span>
+              </summary>
+              <div class="step-body">
+                <p>Use the wizard below to fill four fields and download <code>customer_input.yaml</code>.</p>
+                <p><a class="btn btn-primary inline-btn" href="#wizard">Jump to wizard &darr;</a></p>
+                <p class="callout">Tip: the wizard shows the YAML rendering live as you type. Each field has inline help so you know exactly what to enter.</p>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">4</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#128640;</span>
+                <span class="step-title">Deploy</span>
+                <span class="step-time">5 to 60 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>Place your downloaded <code>customer_input.yaml</code> in your working directory, then pick one of the three deploy paths.</p>
+                <div class="step-paths">
+                  <div class="path-card">
+                    <h4><span class="path-emoji" aria-hidden="true">&#127760;</span> Tier 1: Azure Portal</h4>
+                    <p>One click. No local tools. Best for: trying it for the first time.</p>
+                    <a class="btn btn-primary inline-btn" href="https://visibility-autopilot.com/" target="_blank" rel="noopener">Deploy with Autopilot</a>
+                  </div>
+                  <div class="path-card">
+                    <h4><span class="path-emoji" aria-hidden="true">&#9729;</span> Tier 2: Cloud Shell</h4>
+                    <p>Already authenticated. One curl command. Best for: most customers.</p>
+<pre><code>curl -sSL https://raw.githubusercontent.com/Keysight-Tech/cloudlens-ansible-azure/main/quickstart.sh | bash</code></pre>
+                  </div>
+                  <div class="path-card">
+                    <h4><span class="path-emoji" aria-hidden="true">&#128011;</span> Tier 3: Docker</h4>
+                    <p>The same image every run. Best for: CI or repeat deployments. Details in <a href="#docker">Run from Docker</a>.</p>
+<pre><code>docker run --rm -it --platform linux/amd64 \
+  -v "$(pwd)/customer_input.yaml:/work/customer_input.yaml:ro" \
+  -v "$(pwd)/files:/work/files:ro" \
+  -v "$HOME/.ssh/id_rsa:/root/.ssh/id_rsa:ro" \
+  -e AZURE_SUBSCRIPTION_ID -e AZURE_TENANT \
+  -e AZURE_CLIENT_ID -e AZURE_SECRET \
+  -e ANSIBLE_WINRM_PASSWORD \
+  ghcr.io/keysight-tech/cloudlens-ansible-azure:latest</code></pre>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <li class="step-card">
+            <span class="step-num-big" aria-hidden="true">5</span>
+            <details>
+              <summary>
+                <span class="step-icon" aria-hidden="true">&#9989;</span>
+                <span class="step-title">Verify in vController</span>
+                <span class="step-time">2 minutes</span>
+              </summary>
+              <div class="step-body">
+                <p>Open your vController web UI and confirm:</p>
+                <ul>
+                  <li>Each tagged VM appears as a registered sensor (under Sensors)</li>
+                  <li>Custom tags from your config match what you see in vController</li>
+                  <li>Sensors show as connected and reporting</li>
+                </ul>
+                <p class="callout">Stuck? See the troubleshooting section below or the full <a href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/blob/main/docs/TROUBLESHOOTING.md">troubleshooting docs</a>.</p>
+              </div>
+            </details>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 2. WHY THIS EXISTS -->
+    <section id="why" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Why this exists</h2>
+          <p>Customers told us deploying CloudLens at scale on Azure felt manual. We made it boring.</p>
+        </header>
+        <div class="card-grid three">
+          <article class="card lift">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><polyline points="21 3 21 9 15 9"/></svg>
+            </div>
+            <h3>Automated end to end</h3>
+            <p>Discovery, bootstrap, install, register. One command, one playbook run, zero per VM steps.</p>
+          </article>
+          <article class="card lift">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <h3>Works for any VM</h3>
+            <p>Ubuntu, RHEL, Rocky, Alma, Windows Server. Public IP, jumpbox, or Cloud Shell.</p>
+          </article>
+          <article class="card lift">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Scales to 5,000+ VMs</h3>
+            <p>Auto tunes Ansible forks based on inventory size. Sharded execution past 2,000 VMs, AWX beyond 10,000.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE WIZARD -->
+    <section id="wizard" class="section alt">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Build your customer_input.yaml</span></summary>
+          <div class="sc-body">
+
+        <header class="section-head">
+          <h2>Build your customer_input.yaml</h2>
+          <p>Fill in four fields. Download the file. Run quickstart. That is the whole flow.</p>
+        </header>
+        <div class="wizard-grid">
+          <form class="wizard" id="wizard-form" autocomplete="off">
+            <div class="step" data-step="1">
+              <div class="step-head"><span class="step-num">1</span><h3>CloudLens vController</h3></div>
+              <label for="clms-ip">vController IP or FQDN</label>
+              <input id="clms-ip" name="clms_ip" type="text" placeholder="10.0.0.10 or clms.example.com" value="10.0.0.10" required />
+              <details class="field-help">
+                <summary>Where do I find this?</summary>
+                <p>The IP or hostname of your vController deployment. You can find it in your Azure Portal under the vController VM details, or in the output of your vController Terraform deployment.</p>
+              </details>
+            </div>
+            <div class="step" data-step="2">
+              <div class="step-head"><span class="step-num">2</span><h3>Project key</h3></div>
+              <label for="project-key">vController project API key</label>
+              <div class="input-row">
+                <input id="project-key" name="project_key" type="password" placeholder="paste from vController UI" value="" required />
+                <button type="button" class="icon-btn small" id="toggle-key" aria-label="Show or hide key" title="Show or hide key">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <details class="field-help">
+                <summary>Where do I find this?</summary>
+                <p>In vController web UI: Settings, Projects, API Keys, copy the key for the project you want sensors to register under.</p>
+              </details>
+            </div>
+            <div class="step" data-step="3">
+              <div class="step-head"><span class="step-num">3</span><h3>Custom tags</h3></div>
+              <label for="tags">Tags applied to sensors</label>
+              <input id="tags" name="tags" type="text" placeholder="Env=Azure,Region=eastus2" value="Env=Azure" />
+              <details class="field-help">
+                <summary>What does this do?</summary>
+                <p>These tags are attached to each registered sensor and visible in vController. Use them to filter and group sensors (for example: Customer=Acme, Region=eastus2).</p>
+              </details>
+            </div>
+            <div class="step" data-step="4">
+              <div class="step-head"><span class="step-num">4</span><h3>Resource groups</h3></div>
+              <label for="rgs">Comma separated resource groups (leave blank for subscription wide)</label>
+              <input id="rgs" name="resource_groups" type="text" placeholder="rg-prod-eastus2, rg-prod-westus2" value="" />
+              <details class="field-help">
+                <summary>What if I leave this blank?</summary>
+                <p>Blank means scan ALL resource groups in your subscription for tagged VMs. List specific RGs (comma-separated) to limit discovery.</p>
+              </details>
+              <div class="connection-mode">
+                <label for="mode">Connection mode</label>
+                <select id="mode" name="mode">
+                  <option value="direct_public">direct_public</option>
+                  <option value="jumpbox">jumpbox</option>
+                </select>
+              </div>
+            </div>
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-primary" id="download-yaml">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download customer_input.yaml
+              </button>
+              <button type="button" class="btn btn-secondary" id="copy-curl">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy quickstart command
+              </button>
+            </div>
+            <p class="hint" id="copy-feedback" aria-live="polite"></p>
+            <aside class="next-steps" id="wizard-next-steps">
+              <h4>Once you have customer_input.yaml</h4>
+              <ol>
+                <li>Save it as <code>customer_input.yaml</code> in your working directory</li>
+                <li>Cloud Shell: run the quickstart from that directory; it reads the file there</li>
+                <li>Docker: run the command under <a href="#docker">Run from Docker</a> from that directory; it mounts the file into the container</li>
+              </ol>
+            </aside>
+          </form>
+          <aside class="preview" aria-label="Live YAML preview">
+            <div class="preview-head">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <em>customer_input.yaml</em>
+            </div>
+            <pre><code id="yaml-preview" class="lang-yaml"></code></pre>
+          </aside>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 4. ARCHITECTURE -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Live architecture flow</h2>
+          <p>A single Ansible control point authenticates to Azure, discovers VMs by tag, and routes each host to the right OS lane. Every sensor self registers with vController on first start.</p>
+        </header>
+        <div class="diagram-frame">
+          <object data="assets/architecture-diagram.svg" type="image/svg+xml" aria-label="CloudLens Ansible Azure architecture diagram"></object>
+        </div>
+        <p class="caption">Hover any block above to highlight the path. The dotted line shows sensor registration traffic back to vController.</p>
+      </div>
+    </section>
+
+    <!-- 4b. WHAT AZURE CAN AND CANNOT TAP -->
+    <section id="tapping" class="section">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">How traffic actually reaches the vPB on Azure</span></summary>
+          <div class="sc-body">
+
+        <header class="section-head">
+          <h2>How traffic actually reaches the vPB on Azure</h2>
+          <p>Azure and AWS are not the same here, and the difference decides what you can promise a customer. Read this before reusing an AWS deck.</p>
+        </header>
+        <div class="diagram-frame" style="padding:1.25rem">
+          <h3 style="margin-top:0">Gateway Load Balancer: the Azure-native path, generally available</h3>
+          <pre><code>internet &rarr; Standard LB &rarr; GWLB &rarr; vPB (VXLAN hairpin) &rarr; back to GWLB &rarr; backend
+                                  &rarr; mirrored copy &rarr; tool</code></pre>
+          <p>Documented in the vPB User Guide chapter 3 and in the Azure GWLB deployment guide. This is GA, not a preview, and it is the path to lead with.</p>
+          <p><strong>It is inline, not a mirror.</strong> On AWS the tap is out of band, so a failed vPB costs you visibility. Behind a GWLB the vPB sits in the service chain, so a failed vPB costs you the application. Alarm on vPB licence expiry in production: an expired licence stops the device forwarding and takes the data path with it.</p>
+
+          <h3>Sensor-based: what this site automates</h3>
+          <p>The sensor taps inside the guest and everything downstream is identical to AWS. The honest trade is software on each monitored VM. Say so rather than letting a customer assume otherwise.</p>
+
+          <h3>Azure vTAP: the out-of-band equivalent, not available yet</h3>
+          <p>Azure Virtual Network TAP is the true counterpart to AWS VPC Traffic Mirroring, and it is a gated Microsoft preview limited to EUAP regions. On a subscription that has not been onboarded the <code>virtualNetworkTaps</code> resource type is not exposed at all, so there is nothing to automate against. Do not scope work against it until it appears in the provider.</p>
+          <p class="caption">Full detail, with the commands used to verify each claim: <a href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/blob/main/docs/AZURE_TAPPING_ARCHITECTURE.md">AZURE_TAPPING_ARCHITECTURE.md</a></p>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. SCALING VISUALIZER -->
+    <section id="scaling" class="section alt">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">How does it scale?</span></summary>
+          <div class="sc-body">
+
+        <header class="section-head">
+          <h2>How does it scale?</h2>
+          <p>Drag the slider to see the estimated deployment time for your fleet size.</p>
+        </header>
+        <div class="scaling">
+          <div class="scaling-controls">
+            <label for="vm-count">Number of VMs</label>
+            <input id="vm-count" type="range" min="1" max="15000" step="1" value="100" />
+            <div class="scale-readout">
+              <div class="readout">
+                <span class="readout-label">VMs</span>
+                <strong id="vm-readout">100</strong>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Forks</span>
+                <strong id="forks-readout">50</strong>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Sharded</span>
+                <strong id="sharded-readout">No</strong>
+              </div>
+              <div class="readout big">
+                <span class="readout-label">Estimated time</span>
+                <strong id="time-readout">15 to 30 min</strong>
+              </div>
+            </div>
+          </div>
+          <div class="scale-bars" role="list">
+            <div class="bar" role="listitem" data-band="1-50"><div class="fill"></div><span>1 to 50</span><em>5 to 10 min</em></div>
+            <div class="bar" role="listitem" data-band="50-500"><div class="fill"></div><span>50 to 500</span><em>15 to 30 min</em></div>
+            <div class="bar" role="listitem" data-band="500-2000"><div class="fill"></div><span>500 to 2,000</span><em>30 to 60 min</em></div>
+            <div class="bar" role="listitem" data-band="2000-10000"><div class="fill"></div><span>2,000 to 10,000</span><em>30 to 60 min (sharded)</em></div>
+            <div class="bar" role="listitem" data-band="10000+"><div class="fill"></div><span>10,000+</span><em>1 to 2 hr (AWX)</em></div>
+          </div>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. VERIFIED RESULTS -->
+    <section id="verified" class="section">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Verified against real Azure</span></summary>
+          <div class="sc-body">
+
+        <header class="section-head">
+          <h2>Verified against real Azure</h2>
+          <p>VM numbers from the fixture run on 2026-08-17 with <code>scripts/deploy-test-workload-vms.sh</code>, subscription CloudLensPublic, region eastus2; registration was checked in the vController's own registry, not the Ansible recap. The AKS row is from the Phase 13b proof on 2026-10-07 in a fresh resource group: vController adopted into KVO by its private address, Kubernetes presence created, sensor DaemonSet on both nodes, KVO reporting both sensors.</p>
+        </header>
+        <div class="metrics-grid">
+          <div class="metric">
+            <strong>3 / 3</strong>
+            <span>VMs deployed</span>
+            <em>Ubuntu 22.04, RHEL 9, Windows Server 2022</em>
+          </div>
+          <div class="metric accent">
+            <strong>6.14.0-475</strong>
+            <span>Linux sensor build</span>
+            <em>Ubuntu 22.04 and RHEL 9 (Podman)</em>
+          </div>
+          <div class="metric">
+            <strong>100%</strong>
+            <span>Sensor registration rate</span>
+            <em>3/3 in the vController registry</em>
+          </div>
+          <div class="metric">
+            <strong>2026-10-07</strong>
+            <span>Last verified</span>
+            <em>AKS pod tapping; VM rows 2026-08-17. CloudLensPublic / eastus2</em>
+          </div>
+        </div>
+
+        <div class="results-table" role="region" aria-label="Verified scenarios">
+          <table>
+            <thead><tr><th>Scenario</th><th>Result</th><th>Registry entry</th></tr></thead>
+            <tbody>
+              <tr><td>Ubuntu 22.04 (public IP, discovered by tag)</td><td><span class="pill ok">Sensor registered</span></td><td><code>test-ubuntu-1</code> 6.14.0-475</td></tr>
+              <tr><td>RHEL 9 (public IP, Podman auto-detected)</td><td><span class="pill ok">Sensor registered</span></td><td><code>test-rhel-1</code> 6.14.0-475</td></tr>
+              <tr><td>Windows Server 2022 (WinRM bootstrapped by run-command)</td><td><span class="pill ok">Sensor registered</span></td><td><code>test-windows-1</code> registered</td></tr>
+              <tr><td>End to end</td><td><span class="pill ok">3/3 registered</span></td><td>vController project registry</td></tr>
+              <tr><td>AKS: 2-node cluster, Azure CNI in the shared VNet, sensor DaemonSet (Phase 13b, 2026-10-07)</td><td><span class="pill ok">2/2 node sensors registered</span></td><td>KVO Kubernetes presence <code>k8s-&lt;cluster&gt;</code>, sensor count 2; sensor 6.13.0-359</td></tr>
+            </tbody>
+          </table>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6.5 FAQ / COMMON ISSUES -->
+    <section id="faq" class="faq-section section">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Common issues</span></summary>
+          <div class="sc-body">
+
+        <header class="section-head">
+          <h2>Common issues</h2>
+          <p>If something does not work, check these first.</p>
+        </header>
+
+        <div class="faq-grid">
+          <details class="faq-item">
+            <summary>I don't have vController (formerly CLMS) yet. Where do I start?</summary>
+            <div class="faq-body">
+              <p>Use the <a href="#prereq-deploys">Deploy vController button</a> at the top of this page. vController comes from Azure Marketplace, deploys in 15 minutes, and is ready before you start tagging your VMs. While you are there, also deploy <strong>KVO</strong> if you want centralized fleet orchestration across multiple vPB instances.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>vPB just deployed. Why can't I SSH yet?</summary>
+            <div class="faq-body">
+              <p><strong>The vPB image uses port 9022 for SSH, NOT the default port 22.</strong> Keysight CloudLens OS (KCOS) binds sshd only to <code>9022</code> on the public interface. Connections to <code>:22</code> will time out forever even after the VM is fully booted.</p>
+              <p><strong>What to do:</strong> wait 10-15 minutes after deploy succeeds for KCOS to initialize, then:</p>
+              <pre><code>ssh -p 9022 azureuser@&lt;vpb-public-ip&gt;          # OS shell (KCOS)
+sudo vpb                                       # vPB CLI. v3.15 removed the port 2222 CLI; the bootstrap extension installs this wrapper</code></pre>
+              <p><strong>NSG rule:</strong> make sure your Network Security Group on the vPB management NIC allows inbound TCP on port 9022. The marketplace ARM template opens this automatically; if you deployed via a custom path, add the rule manually.</p>
+              <p><strong>Same vController initialization note:</strong> the web UI on port 443 is usually ready within 60 seconds, but full system initialization (including the registry and project creation) takes around 15 minutes.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Inventory finds 0 VMs</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> tags missing or misspelled.</p>
+              <p><strong>Fix:</strong> verify with <code>az vm show -g RG -n VM --query tags</code>. The cloudlens, os, and env tags must all be present.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>SSH Permission denied</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> your public key is not on the target VM.</p>
+              <p><strong>Fix:</strong> bootstrap with <code>az vm run-command invoke</code> to push your key, then re-run the deploy.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>WinRM timeout on Windows VMs</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> WinRM disabled by default on Windows Server.</p>
+              <p><strong>Fix:</strong> run <code>playbooks/bootstrap_windows_winrm.yaml</code> first to enable WinRM via Azure Run Command.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Sensor does not appear in vController</summary>
+            <div class="faq-body">
+              <p><strong>Cause:</strong> wrong project key, or sensor cannot reach vController network.</p>
+              <p><strong>Fix:</strong> double-check the project key from vController UI. Verify the VM can reach vController on port 443.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How long should this take?</summary>
+            <div class="faq-body">
+              <p><strong>1 to 50 VMs:</strong> 5 to 10 minutes.</p>
+              <p><strong>50 to 500 VMs:</strong> 15 to 30 minutes.</p>
+              <p><strong>500 to 2000 VMs:</strong> 30 to 60 minutes.</p>
+              <p><strong>Thousands:</strong> sharded automatically, 30 to 60 minutes for up to 10K.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What if I need help?</summary>
+            <div class="faq-body">
+              <p>Open an issue on <a href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/issues">GitHub</a>, or contact your Keysight account team for direct engineering support.</p>
+            </div>
+          </details>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. QUICK DOCS -->
+    <section id="docs" class="section alt">
+      <div class="container">
+        <details class="sec-collapse">
+          <summary><span class="sc-t">Docs and support</span></summary>
+          <div class="sc-body">
+
+        <header class="section-head">
+          <h2>Docs and support</h2>
+          <p>Everything you need to deploy with confidence.</p>
+        </header>
+        <div class="card-grid four">
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/blob/main/docs/OPERATIONS.md" target="_blank" rel="noopener">
+            <div class="card-icon book">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <h3>Operations guide <span class="new-tag">NEW</span></h3>
+            <p>Every port, password, SSH gotcha, KVO adoption step, and NSG rule. Read this BEFORE filing a support ticket.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure#readme" target="_blank" rel="noopener">
+            <div class="card-icon book">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <h3>Full README</h3>
+            <p>Scenarios, architecture, scaling, and troubleshooting on GitHub.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/blob/main/docs/CloudLens_Ansible_Azure_Customer_Runbook.pdf" target="_blank" rel="noopener">
+            <div class="card-icon pdf">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h3>PDF runbook</h3>
+            <p>Printable customer ready guide with screenshots and checklists.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/blob/main/docs/CUSTOMER_EMAIL.md" target="_blank" rel="noopener">
+            <div class="card-icon mail">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <h3>Customer email template</h3>
+            <p>Copy paste handoff message for your account team.</p>
+          </a>
+          <a class="card link lift" href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/issues" target="_blank" rel="noopener">
+            <div class="card-icon issues">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h3>GitHub Issues</h3>
+            <p>Bug reports and feature requests, handled by Keysight engineering.</p>
+          </a>
+        </div>
+      
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="foot-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 18H7z"/><circle cx="12" cy="14" r="1.6" fill="#fff"/></svg>
+        </span>
+        <div>
+          <strong>Keysight Technologies</strong>
+          <p>CloudLens network visibility for any cloud, any workload.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <h4>Project</h4>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-azure" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="https://github.com/Keysight-Tech/cloudlens-ansible-azure/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+      <div class="foot-links">
+        <h4>Related</h4>
+        <a href="https://github.com/Keysight-Tech/cloudlens-vpb-azure-gwlb" target="_blank" rel="noopener">vPB on Azure GWLB</a>
+        <a href="https://www.keysight.com" target="_blank" rel="noopener">Keysight.com</a>
+      </div>
+      <div class="foot-meta">
+        <span>Version v1.0.0 (June 2026)</span>
+        <span>Tested on Azure eastus2</span>
+        <span>&copy; 2026 Keysight Technologies</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+<script>
+/* Open a collapsed panel when a link or #hash points into it. Without this a
+   nav link scrolls to a closed section and the page looks broken. */
+(function(){
+  function openTarget(){
+    var h=location.hash; if(!h||h.length<2) return;
+    var el=document.querySelector(h); if(!el) return;
+    var d=el.querySelector("details.sec-collapse");
+    if(d&&!d.open){d.open=true;setTimeout(function(){el.scrollIntoView({block:"start"});},30);}
+  }
+  window.addEventListener("hashchange",openTarget);
+  window.addEventListener("load",openTarget);
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a) return;
+    var tgt=document.querySelector(a.getAttribute("href")); if(!tgt) return;
+    var d=tgt.querySelector("details.sec-collapse"); if(d) d.open=true;
+  });
+})();
+</script>
+</body>
+</html>
